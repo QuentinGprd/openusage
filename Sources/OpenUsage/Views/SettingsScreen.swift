@@ -67,6 +67,10 @@ struct SettingsScreen: View {
                 KeyboardShortcuts.Recorder(for: .togglePopover)
                     .disabled(popover.screen != .settings)
             }
+            picker("Refresh Every", selection: Binding(
+                get: { container.refreshIntervalMinutes },
+                set: { container.setRefreshInterval(minutes: $0) }
+            ), options: RefreshSetting.allowedMinutes.map { ($0, $0 == 1 ? "1 minute" : "\($0) minutes") })
         } footer: {
             if let errorMessage = launchAtLogin.errorMessage {
                 SettingsNote(errorMessage)
