@@ -15,6 +15,8 @@ final class AppContainer {
     let telemetry: TelemetryRecorder
     let hubs: CLIProxyHubSync
     private(set) var isRefreshingNow = false
+    /// How often the refresh loop runs, from Settings → General → Refresh Every.
+    private(set) var refreshInterval: TimeInterval
     @ObservationIgnored private var providers: [ProviderRuntime]
     @ObservationIgnored private let makeRuntimes: RuntimeFactory
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
@@ -37,6 +39,7 @@ final class AppContainer {
     ) {
         self.accounts = accounts
         self.defaults = defaults
+        self.refreshInterval = RefreshSetting.effectiveInterval(in: defaults)
         self.hideFromScreenShare = HideFromScreenShareSetting(defaults: defaults)
         let claudeSessions = ClaudeSessions(defaults: defaults)
         self.claudeSessions = claudeSessions
@@ -179,6 +182,27 @@ final class AppContainer {
         await dataStore.refreshAll(force: true)
     }
 
+    var refreshIntervalMinutes: Int { Int(refreshInterval / 60) }
+
+    /// Settings changes the cadence; the footer countdown and the next pass both follow it.
+    func setRefreshInterval(minutes: Int) {
+        let chosen = RefreshSetting.allowedMinutes.contains(minutes) ? minutes : RefreshSetting.defaultMinutes
+        guard chosen != refreshIntervalMinutes else { return }
+        defaults.set(chosen, forKey: RefreshSetting.key)
+        refreshInterval = TimeInterval(chosen * 60)
+        dataStore.refreshInterval = refreshInterval
+        restartRefreshing()
+    }
+
+    /// A changed cadence takes effect at once: cancel the wait and start a fresh pass. A pass already in
+    /// flight finishes on its own; the data store's in-flight guard keeps the new one from doubling it.
+    private func restartRefreshing() {
+        guard refreshTask != nil else { return }
+        refreshTask?.cancel()
+        refreshTask = nil
+        startRefreshing()
+    }
+
     func startRefreshing() {
         guard refreshTask == nil else { return }
         refreshTask = Task {
@@ -193,8 +217,9 @@ final class AppContainer {
                     providerName: { [layout] id in layout.provider(id: id)?.fullName ?? id }
                 )
                 telemetry.tick()
-                let next = ContinuousClock.now + .seconds(RefreshSetting.interval)
-                try? await Task.sleep(until: next - .seconds(RefreshSetting.interval / 2), clock: .continuous)
+                let interval = refreshInterval
+                let next = ContinuousClock.now + .seconds(interval)
+                try? await Task.sleep(until: next - .seconds(interval / 2), clock: .continuous)
                 guard !Task.isCancelled else { return }
                 await dataStore.refreshHourlyReads()
                 try? await Task.sleep(until: next, clock: .continuous)
