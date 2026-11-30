@@ -30,6 +30,8 @@ final class WidgetDataStore {
     private var inFlight: [String: Task<Result<ProviderSnapshot, RefreshFailure>, Never>] = [:]
     var refreshingProviderIDs: Set<String> { Set(inFlight.keys) }
     var lastRefreshAt: Date?
+    /// The cadence the cache window and the stale label follow, kept in step with Settings → General.
+    var refreshInterval: TimeInterval
 
     private(set) var backoffs: [String: RefreshBackoff] = [:]
 
@@ -97,6 +99,7 @@ final class WidgetDataStore {
         self.now = now
         self.providerRefreshTimeout = providerRefreshTimeout
         self.offlineRetryDelays = offlineRetryDelays
+        self.refreshInterval = RefreshSetting.effectiveInterval(in: defaults)
         self.meterStyle = defaults.enumValue(forKey: Self.meterStyleKey, default: .remaining)
         self.resetDisplayMode = defaults.enumValue(forKey: Self.resetDisplayModeKey, default: .relative)
         self.menuBarLimit = defaults.enumValue(forKey: Self.menuBarLimitKey, default: .upToThree)
@@ -163,7 +166,7 @@ final class WidgetDataStore {
     @discardableResult
     func refresh(providerID: String, force: Bool = false, rereadHourly: Bool = false) async -> RefreshOutcome {
         if !force, let shown = snapshots[providerID],
-           (0..<RefreshSetting.interval).contains(now().timeIntervalSince(shown.refreshedAt)) {
+           (0..<refreshInterval).contains(now().timeIntervalSince(shown.refreshedAt)) {
             AppLog.debug(.refresh, "cache hit \(providerID)")
             return .cacheHit
         }
@@ -348,7 +351,7 @@ final class WidgetDataStore {
             let name = providersByID[providerID]?.provider.displayName ?? "The provider"
             return "\(name) asked OpenUsage to wait. Retrying at \(Formatters.compactClock(backoff.retryAt, now: date))."
         }
-        if let snapshot = snapshots[providerID], snapshot.isStale(at: date),
+        if let snapshot = snapshots[providerID], snapshot.isStale(at: date, interval: refreshInterval),
            let duration = Formatters.duration(from: snapshot.refreshedAt, to: date) {
             return "Last updated \(duration) ago"
         }

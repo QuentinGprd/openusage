@@ -35,9 +35,15 @@ struct ProviderSnapshot: Hashable, Sendable, Codable {
         lines.first { $0.label == label }
     }
 
-    var staleAt: Date { refreshedAt.addingTimeInterval(RefreshSetting.stalenessThreshold) }
+    var staleAt: Date { staleDate(interval: RefreshSetting.interval) }
 
-    func isStale(at date: Date) -> Bool { date >= staleAt }
+    func staleDate(interval: TimeInterval) -> Date {
+        refreshedAt.addingTimeInterval(RefreshSetting.staleAfter(interval: interval))
+    }
+
+    func isStale(at date: Date) -> Bool { isStale(at: date, interval: RefreshSetting.interval) }
+
+    func isStale(at date: Date, interval: TimeInterval) -> Bool { date >= staleDate(interval: interval) }
 
     init(provider: Provider, plan: String?, lines: [MetricLine], notice: String? = nil, refreshedAt: Date = Date()) {
         self.init(providerID: provider.id, displayName: provider.displayName, plan: plan, lines: lines, notice: notice,

@@ -7,6 +7,8 @@ enum LimitsEnvelope {
         var registry: WidgetRegistry
         var snapshots: [String: ProviderSnapshot]
         var generatedAt = Date()
+        /// The cadence Settings holds, so `expiresAt` and `stale` match the app.
+        var interval: TimeInterval = RefreshSetting.interval
     }
 
     static func encode(_ input: Input) -> Data {
@@ -17,7 +19,8 @@ enum LimitsEnvelope {
                 provider: provider,
                 snapshot: snapshot,
                 descriptors: input.registry.descriptors(for: provider.id),
-                generatedAt: input.generatedAt
+                generatedAt: input.generatedAt,
+                interval: input.interval
             )
         }
         let encoder = JSONEncoder()
@@ -45,12 +48,12 @@ enum LimitsEnvelope {
         let stale: Bool
         let resources: [String: WireResource]
 
-        init(provider: Provider, snapshot: ProviderSnapshot, descriptors: [WidgetDescriptor], generatedAt: Date) {
+        init(provider: Provider, snapshot: ProviderSnapshot, descriptors: [WidgetDescriptor], generatedAt: Date, interval: TimeInterval) {
             displayName = provider.fullName
             plan = snapshot.plan
             fetchedAt = OpenUsageISO8601.string(from: snapshot.refreshedAt)
-            expiresAt = OpenUsageISO8601.string(from: snapshot.staleAt)
-            stale = snapshot.isStale(at: generatedAt)
+            expiresAt = OpenUsageISO8601.string(from: snapshot.staleDate(interval: interval))
+            stale = snapshot.isStale(at: generatedAt, interval: interval)
 
             var resources: [String: WireResource] = [:]
             for descriptor in descriptors {
