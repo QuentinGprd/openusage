@@ -93,6 +93,40 @@ final class LimitsEnvelopeTests: XCTestCase {
         XCTAssertEqual(entries[account.cardID]?["stale"] as? Bool, true)
     }
 
+    @MainActor
+    func testExpiresAtAndStaleFollowTheConfiguredInterval() throws {
+        let account = Account(kind: .codex, label: "Work")
+        let snapshot = ProviderSnapshot(
+            providerID: account.cardID,
+            displayName: "ChatGPT",
+            lines: [],
+            refreshedAt: fetchedAt
+        )
+        var request = LimitsEnvelope.Input(
+            registry: WidgetRegistry(providers: [AccountProviderRuntime.provider(for: account)], descriptors: []),
+            snapshots: [account.cardID: snapshot],
+            generatedAt: generatedAt
+        )
+        request.interval = 15 * 60
+
+        func entry() throws -> [String: Any] {
+            let root = try json(LimitsEnvelope.encode(request))
+            return try XCTUnwrap((root["providers"] as? [String: Any])?[account.cardID] as? [String: Any])
+        }
+
+        let first = try entry()
+        XCTAssertEqual(
+            first["expiresAt"] as? String,
+            OpenUsageISO8601.string(from: fetchedAt.addingTimeInterval(30 * 60)),
+            "expiresAt is two configured intervals after the read"
+        )
+        XCTAssertEqual(first["stale"] as? Bool, false)
+
+        request.generatedAt = fetchedAt.addingTimeInterval(31 * 60)
+        let late = try entry()
+        XCTAssertEqual(late["stale"] as? Bool, true)
+    }
+
     func testCardWithoutSnapshotHasNoEntryAndTheEnvelopeHasOnlyFilledKeys() throws {
         let input = LimitsEnvelope.Input(
             registry: WidgetRegistry(providers: [Provider(id: "codex@ab12cd34", kind: .codex)], descriptors: []),

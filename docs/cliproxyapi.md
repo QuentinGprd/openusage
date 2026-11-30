@@ -41,7 +41,7 @@ hub is gone right away.
 
 - A read that finds no network, such as right after launch before macOS lets OpenUsage onto the local
   network, is tried again over about a minute, like a usage read.
-- A read that fails is tried again at the next update, about 5 minutes later.
+- A read that fails is tried again at the next update.
 - When the hub tells an account its login is gone, OpenUsage reads the list again at once.
 
 - A login added on the hub appears at the bottom of its provider's accounts.

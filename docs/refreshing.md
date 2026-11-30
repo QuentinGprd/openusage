@@ -1,13 +1,14 @@
 # Refreshing
 
-OpenUsage refreshes every account every 5 minutes. There is no setting for the interval.
+OpenUsage refreshes every account at the interval set in **Settings → General → Refresh Every** (5
+minutes by default).
 
 ## When data updates
 
 | Trigger | What refreshes |
 | --- | --- |
-| Launch | Accounts whose saved values are 5 minutes old or more |
-| Every 5 minutes | Every account. A pass missed during sleep runs on wake |
+| Launch | Accounts whose saved values are one interval old or more (5 minutes by default) |
+| Every refresh interval | Every account. A pass missed during sleep runs on wake |
 | Adding an account | That account |
 | **⌘R**, or clicking **Next update in …** | Every account, skipping the cache and the wait after a failure |
 | An account's **Refresh** menu item | Its accounts, like ⌘R |
@@ -36,7 +37,7 @@ Usage history:
 - [Ollama](providers.md#ollama) and [ChatGPT](providers.md#chatgpt) read it hourly, at the start
   of a UTC day, and on ⌘R.
 
-The last values are saved on disk and shown at launch. They stay fresh for 5 minutes, across a
+The last values are saved on disk and shown at launch. They stay fresh for one interval, across a
 relaunch too.
 
 ## When a fetch fails

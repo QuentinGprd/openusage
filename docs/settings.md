@@ -8,6 +8,8 @@ Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to s
 - **Launch at Login.** Starts OpenUsage when you sign in to your Mac.
 - **Default Tab.** Priority or All Usage, the tab the panel opens to.
 - **Global Shortcut.** Opens and closes the panel from any app. Click the field and press the keys.
+- **Refresh Every.** How often every account refreshes: 1, 2, 5, 10, 15, or 30 minutes, 5 by default.
+  Saved values count as fresh for one interval and as stale after two.
 
 ## Appearance
 

@@ -61,7 +61,8 @@ into data for the views.
 
 ## Refresh loop
 
-`AppContainer.startRefreshing` runs at launch and then every 5 minutes (`RefreshSetting.interval`).
+`AppContainer.startRefreshing` runs at launch and then every refresh interval, set in
+**Settings → General → Refresh Every** (5 minutes by default).
 
 - Each pass refreshes accounts, checks quota notifications, and ticks the telemetry recorder, whose
   sink drops every event in this build.

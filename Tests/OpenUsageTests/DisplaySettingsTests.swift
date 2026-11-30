@@ -17,7 +17,7 @@ final class DisplaySettingsTests: QuietWindowTestCase {
 
     func testGeneralEndsWithAppearanceThenUpdates() async throws {
         try await assertHeadingsAndPickers(.general, [
-            DashboardTab.priority.label, "Appearance", AppearanceSetting.system.label, TimeFormatSetting.auto.label, "Updates",
+            DashboardTab.priority.label, "5 minutes", "Appearance", AppearanceSetting.system.label, TimeFormatSetting.auto.label, "Updates",
         ])
     }
 

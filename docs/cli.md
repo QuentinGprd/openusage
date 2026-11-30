@@ -1,8 +1,8 @@
 # Command line
 
 `openusage` prints the usage the app last fetched, as JSON, and exits. It never refreshes, signs in,
-reads a credential, or launches the app. The app fetches every 5 minutes while it runs (see
-[Refreshing](refreshing.md)).
+reads a credential, or launches the app. The app fetches at its refresh interval while it runs (5
+minutes by default; see [Refreshing](refreshing.md)).
 
 ```sh
 openusage                  # every account
