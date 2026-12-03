@@ -17,6 +17,7 @@ echo "==> fetching upstream"
 git fetch upstream --tags
 
 OLD_BASE="$(git rev-parse no-telemetry)"
+OLD_MAIN="$(git rev-parse main)"
 
 echo "==> updating main"
 git switch main
@@ -35,7 +36,7 @@ echo "==> verifying"
 swift build
 
 echo "==> comparing the stack"
-git range-diff "$OLD_BASE~5..$OLD_BASE" 'no-telemetry~5..no-telemetry'
+git range-diff "$OLD_MAIN..$OLD_BASE" 'main..no-telemetry'
 
 cat <<'EOF'
 

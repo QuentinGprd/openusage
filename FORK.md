@@ -34,7 +34,7 @@ happens.
 ## Branch model
 
 - `main` — fast-forward-only mirror of `upstream/main`. Never commit here.
-- `no-telemetry` — the five small commits on top of `main`. This is the branch to build.
+- `no-telemetry` — the fork commits on top of `main`. This is the branch to build.
 
 Fork-owned files (`FORK.md`, `script/fork/`, `.github/workflows/fork-verify.yml`) are new files, so
 they never conflict.
@@ -64,9 +64,9 @@ Conflict resolutions:
 | `Sources/OpenUsage/Services/Telemetry.swift` | Keep this fork's file (`git checkout --theirs` during a rebase) |
 | `Sources/OpenUsage/Views/SettingsScreen.swift` | Delete the re-added analytics toggle |
 | `docs/*`, `README.md` | Take upstream wording, then strip the telemetry section |
-| `Package.resolved` | `swift package resolve`, then commit |
+| `Package.resolved` | Keep the fork's file (`git checkout --theirs Package.resolved`), then let SwiftPM rewrite `originHash` on the next build |
 
-After each rebase, `git range-diff` should show the same five commits with equivalent changes.
+After each rebase, `git range-diff` should show the same fork commits with equivalent changes.
 
 ## Verification
 
